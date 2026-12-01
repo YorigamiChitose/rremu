@@ -1,44 +1,18 @@
-[workspace]
-resolver = "3"
-members = [
-    "crates/rremu-config",
-    "crates/rremu-isa",
-    "crates/rremu-fp",
-    "crates/rremu-decode",
-    "crates/rremu-bus",
-    "crates/rremu-cpu",
-    "crates/rremu-devices",
-    "crates/rremu-loader",
-    "crates/rremu-expr",
-    "crates/rremu-machine",
-    "crates/rremu-cli",
-    "crates/rremu-tui",
-    "crates/rremu-window",
-    "bin",
-]
-
-[workspace.package]
+[package]
+name = "rremu"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
 
-# 内部 crate 统一走 path 依赖，成员一律 workspace = true 引用
-[workspace.dependencies]
-rremu-config = { path = "crates/rremu-config" }
-rremu-isa = { path = "crates/rremu-isa" }
-rremu-fp = { path = "crates/rremu-fp" }
-rremu-decode = { path = "crates/rremu-decode" }
-rremu-bus = { path = "crates/rremu-bus" }
-rremu-cpu = { path = "crates/rremu-cpu" }
-rremu-devices = { path = "crates/rremu-devices" }
-rremu-loader = { path = "crates/rremu-loader" }
-rremu-expr = { path = "crates/rremu-expr" }
-rremu-machine = { path = "crates/rremu-machine" }
-rremu-cli = { path = "crates/rremu-cli" }
-rremu-tui = { path = "crates/rremu-tui" }
-rremu-window = { path = "crates/rremu-window" }
+[lib]
+name = "rremu"
+path = "src/lib.rs"
 
-# 外部依赖
+[[bin]]
+name = "rremu"
+path = "src/main.rs"
+
+[dependencies]
 thiserror = "2.0"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
@@ -59,9 +33,9 @@ crossterm = "0.29"
 # 无法鼠标拖动；X11 经 XWayland 在大多数桌面可用且提供完整装饰
 minifb = { version = "0.29", default-features = false, features = ["x11"] }
 
-[workspace.lints.rust]
+[lints.rust]
 unsafe_code = "forbid"
 
-[workspace.lints.clippy]
+[lints.clippy]
 unwrap_used = "deny"
 expect_used = "warn"

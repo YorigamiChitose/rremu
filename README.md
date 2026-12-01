@@ -61,38 +61,38 @@ RV32GC（F/D）与 ilp32d Linux/BusyBox 全栈已验证。
 
 ## 架构
 
-Cargo workspace 多 crate + trait 依赖倒置；前端只能经 `rremu-machine` 公开
-API 交互，`bin` 是唯一 composition root：
+单 crate（`rremu`）+ 模块分层 + trait 依赖倒置；前端只能经 `rremu::machine`
+公开 API 交互，`src/main.rs` 是唯一 composition root：
 
 ```
-bin (rremu)            clap 解析、配置解析、设备映射、前端选择（唯一组装点）
-├── rremu-cli          REPL 调试器（rustyline + rremu-expr）
-├── rremu-tui          TUI（ratatui + crossterm）
-└── rremu-window       独立窗口（minifb）
-rremu-config           统一配置：默认值 + Overrides + resolve（唯一真相源，叶 crate）
-rremu-machine          Machine/快照/断点/监视点/事件环/dump
-├── rremu-cpu          CPU 状态与执行循环、trap
-│   └── rremu-fp       IEEE-754 softfloat（零依赖、no_std）
-├── rremu-devices      ram / uart / clint / framebuffer
-└── rremu-loader       ELF32 解析（零 IO）
-rremu-bus              BusDevice/Bus 路由、EmuEvent/EventSink
-rremu-isa              类型、指令枚举、CSR 常量、反汇编 Display
-rremu-decode           解码（纯函数）
-rremu-expr             表达式词法/解析/求值（独立叶 crate）
+src/main.rs (rremu bin)  clap 解析、配置解析、设备映射、前端选择（唯一组装点）
+├── cli                  REPL 调试器（rustyline + expr）
+├── tui                  TUI（ratatui + crossterm）
+└── window               独立窗口（minifb）
+config                   统一配置：默认值 + Overrides + resolve（唯一真相源，叶模块）
+machine                  Machine/快照/断点/监视点/事件环/dump
+├── cpu                  CPU 状态与执行循环、trap
+│   └── fp               IEEE-754 softfloat（零依赖、整数实现）
+├── devices              ram / uart / clint / plic / rtc / syscon / framebuffer
+└── loader               ELF32 解析（零 IO）
+bus                      BusDevice/Bus 路由、EmuEvent/EventSink
+isa                      类型、指令枚举、CSR 常量、反汇编 Display
+decode                   解码（纯函数）
+expr                     表达式词法/解析/求值（独立叶模块）
 ```
 
 ## 配置
 
-`rremu-config` 集中 rremu 侧所有硬编码值与可变参数，是**唯一真相源**：
+`rremu::config` 集中 rremu 侧所有硬编码值与可变参数，是**唯一真相源**：
 
 - **默认值**（设备基址/尺寸、Framebuffer、诊断容量）以 `pub const` 集中定义；
 - **外部参数**（`--base` / `--mem` / `--entry` / `--no-fb` / `--dump-on-exit` / `--uart-in`）
   经纯数据 `Overrides` 传入，由 `Config::resolve` 合并默认值并校验
   （`ConfigError`：RAM 为 0/溢出、FB 维度为 0/溢出）；
 - `Machine::from_config(&Config, image)` 据此映射设备并构造机器；CLI/TUI 前端
-  亦从 `Config` 读取路径等；`rremu-config` **不依赖 clap**。
+  亦从 `Config` 读取路径等；`rremu::config` **不依赖 clap**。
 
-`rremu-am/arch.rs` 为**人工镜像**（guest 侧独立 `no_std` 仓库，不依赖本 crate），
+`rremu-am/arch.rs` 为**人工镜像**（guest 侧独立 `no_std` 仓库，不依赖本仓库），
 两边一致性由 `rremu-test` 的护栏测试锁定。
 
 ## 构建要求
@@ -253,8 +253,8 @@ printf '\n\nuname -a\n' > /tmp/rremu.in
 ## 测试
 
 ```sh
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
+cargo test
+cargo clippy --all-targets -- -D warnings
 ```
 
 仓库内测试均为纯内存单测（无外部工具链依赖）。固件级验证（ecall+a7=magic 退出、UART 输出、CLINT 中断等端到端场景）由独立的外部测试项目 `rremu-test`（配合 HAL 库 `rremu-am`）承担。

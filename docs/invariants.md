@@ -107,7 +107,7 @@
 
 | 编号 | 不变量 |
 |---|---|
-| CFG-1 | 默认布局常量唯一来源为 `rremu-config` |
+| CFG-1 | 默认布局常量唯一来源为 `rremu::config` |
 | CFG-2 | `validate` 拒绝设备重叠、非法尺寸、非法 RAM 范围 |
 | CFG-3 | DTB 必须放在 RAM 顶部保留区内 |
 | CFG-4 | resolve 后的配置不可变 |
@@ -144,14 +144,7 @@
 
 ```text
 rremu:
-  cargo test -p rremu-fp
-  cargo test -p rremu-decode
-  cargo test -p rremu-isa
-  cargo test -p rremu-cpu
-  cargo test -p rremu-bus
-  cargo test -p rremu-machine
-  cargo test -p rremu-config
-  cargo test -p rremu-devices
+  cargo test
 
 rremu-am:
   cargo test --workspace

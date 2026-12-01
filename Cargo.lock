@@ -1501,125 +1501,19 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
- "ctrlc",
- "rremu-cli",
- "rremu-config",
- "rremu-loader",
- "rremu-machine",
- "rremu-tui",
- "rremu-window",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "rremu-bus"
-version = "0.1.0"
-dependencies = [
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "rremu-cli"
-version = "0.1.0"
-dependencies = [
  "crossterm",
- "rremu-config",
- "rremu-expr",
- "rremu-machine",
- "rustyline",
-]
-
-[[package]]
-name = "rremu-config"
-version = "0.1.0"
-
-[[package]]
-name = "rremu-cpu"
-version = "0.1.0"
-dependencies = [
- "rremu-bus",
- "rremu-decode",
- "rremu-fp",
- "rremu-isa",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "rremu-decode"
-version = "0.1.0"
-dependencies = [
- "rremu-isa",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "rremu-devices"
-version = "0.1.0"
-dependencies = [
- "rremu-bus",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "rremu-expr"
-version = "0.1.0"
-dependencies = [
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "rremu-fp"
-version = "0.1.0"
-
-[[package]]
-name = "rremu-isa"
-version = "0.1.0"
-
-[[package]]
-name = "rremu-loader"
-version = "0.1.0"
-dependencies = [
+ "ctrlc",
  "goblin",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "rremu-machine"
-version = "0.1.0"
-dependencies = [
- "rremu-bus",
- "rremu-config",
- "rremu-cpu",
- "rremu-decode",
- "rremu-devices",
- "rremu-expr",
- "rremu-isa",
- "rremu-loader",
+ "minifb",
+ "ratatui",
+ "rustyline",
  "serde",
  "serde_json",
  "sha2",
  "thiserror 2.0.21",
  "tracing",
+ "tracing-subscriber",
  "unicode-width",
-]
-
-[[package]]
-name = "rremu-tui"
-version = "0.1.0"
-dependencies = [
- "crossterm",
- "ratatui",
- "rremu-config",
- "rremu-machine",
-]
-
-[[package]]
-name = "rremu-window"
-version = "0.1.0"
-dependencies = [
- "minifb",
- "thiserror 2.0.21",
 ]
 
 [[package]]

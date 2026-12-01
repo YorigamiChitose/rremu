@@ -6,16 +6,16 @@
 bin / cli / tui / window
         │
         ▼
-rremu-machine
-  ├── rremu-cpu
-  │     ├── rremu-isa
-  │     ├── rremu-decode
-  │     └── rremu-fp
-  ├── rremu-bus
-  ├── rremu-devices
-  ├── rremu-config
-  ├── rremu-loader
-  └── rremu-expr / rremu-decode
+machine
+  ├── cpu
+  │     ├── isa
+  │     ├── decode
+  │     └── fp
+  ├── bus
+  ├── devices
+  ├── config
+  ├── loader
+  └── expr / decode
 ```
 
 依赖方向必须保持：
@@ -27,21 +27,21 @@ devices -> bus
 machine -> cpu, bus, devices, config, loader, expr, decode, isa
 config -> 无运行时依赖
 loader -> 无运行时依赖
-fp    -> 无运行时依赖（no_std 叶子 crate）
+fp    -> 无运行时依赖（纯整数叶子模块）
 ```
 
 禁止：
 
-- `rremu-bus` 依赖 `rremu-cpu` 或 `rremu-machine`
+- `bus` 依赖 `cpu` 或 `machine`
 - 设备直接持有 `Cpu`
 - 设备直接读取 `Machine` 状态
-- 前端直接依赖 `rremu-isa` / `rremu-bus` 内部实现（现有 re-export 仅作为兼容边界）
+- 前端直接依赖 `isa` / `bus` 内部实现（现有 re-export 仅作为兼容边界）
 
 ## 2. 所有权
 
 ### 2.1 Cpu
 
-所有者：`rremu_cpu::Cpu`
+所有者：`rremu::cpu::Cpu`
 
 拥有：
 
@@ -59,7 +59,7 @@ fp    -> 无运行时依赖（no_std 叶子 crate）
 
 ### 2.2 Bus
 
-所有者：`rremu_bus::BusRouter`
+所有者：`rremu::bus::BusRouter`
 
 拥有：
 
@@ -74,7 +74,7 @@ fp    -> 无运行时依赖（no_std 叶子 crate）
 
 ### 2.3 Machine
 
-所有者：`rremu_machine::Machine`
+所有者：`rremu::machine::Machine`
 
 拥有：
 
@@ -95,7 +95,7 @@ fp    -> 无运行时依赖（no_std 叶子 crate）
 
 ### 2.4 Config
 
-所有者：`rremu_config::Config`
+所有者：`rremu::config::Config`
 
 拥有：
 
@@ -106,7 +106,7 @@ fp    -> 无运行时依赖（no_std 叶子 crate）
 - 覆盖后的解析结果
 
 当前 DTB 地址通过 `Config::dtb_address()` 纯计算，`Config::with_boot_dtb()` 返回新配置。
-`Config` 字段为 crate 内部可见，对外只提供只读 getter 与消费式 builder；
+`Config` 字段为模块内部可见，对外只提供只读 getter 与消费式 builder；
 并提供 `ResolvedConfig` 类型别名，表示解析后的配置。
 
 ### 2.5 Device
@@ -149,7 +149,7 @@ Machine::step_once
 
 ## 4. 模块边界
 
-### `rremu-cpu`
+### `cpu`
 
 按职责拆分：
 
@@ -166,7 +166,7 @@ fetch.rs      取指
 tests/        测试
 ```
 
-### `rremu-fp`
+### `fp`
 
 ```text
 softfloat.rs  解码、规范化、单次舍入/编码
@@ -182,7 +182,7 @@ round.rs      舍入模式
 
 纯整数/位操作实现，不依赖宿主浮点环境。
 
-### `rremu-machine`
+### `machine`
 
 ```text
 lib.rs          Machine 生命周期
@@ -194,7 +194,7 @@ debugger.rs     断点/监视点/peek/反汇编/eval
 framebuffer.rs  帧缓冲访问
 ```
 
-### `rremu-bus`
+### `bus`
 
 ```text
 access.rs  AccessSize / MemKind / BusError
@@ -203,7 +203,7 @@ device.rs  BusDevice 及能力 trait
 router.rs  Bus / BusRouter / Region
 ```
 
-### `rremu-config`
+### `config`
 
 ```text
 defaults.rs  默认常量
